@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+
+<script>
+    function deepCopy(obj, savedElements = new Map()){
+        
+        if (obj === null || typeof obj !== 'object') {
+            return obj;
+        }
+
+        if(savedElements.has(obj)){
+            return savedElements.get(obj)
+        }
+        if(obj instanceof Date)
+        {
+            const clonedObject = new Date(obj.valueOf())
+            savedElements.set(obj, clonedObject)
+            return clonedObject
+        }
+        if(obj instanceof Map)
+        {
+            const clonedObject = new Map()
+            savedElements.set(obj, clonedObject)
+            for(let i of obj.keys()){
+                clonedObject.set(deepCopy(i, savedElements), deepCopy(obj.get(i), savedElements))
+            }
+            return clonedObject
+        }
+        if(obj instanceof Set)
+        {
+            const clonedObject = new Set()
+            savedElements.set(obj, clonedObject)
+            obj.forEach((value) => {
+                clonedObject.add(deepCopy(value, savedElements))
+            })
+            return clonedObject
+        }
+        const prototype = Object.getPrototypeOf(obj)
+        
+        if(Array.isArray(obj))
+        {
+            const resArray = Object.create(prototype)
+            savedElements.set(obj, resArray)
+            obj.forEach((val, index, arr) => {
+                resArray[index] = deepCopy(val, savedElements)
+            })
+            return resArray
+        }
+        
+        const clonedObject = Object.create(prototype)
+        savedElements.set(obj, clonedObject)
+        for(let i in obj)
+        {
+            const coppiedObj = deepCopy(obj[i], savedElements)
+            clonedObject[i] = coppiedObj
+        }
+        return clonedObject
+    }
+
+    const date = Date.now()
+    const map = new Map()
+    const set = new Set()
+    const array = [12, 13, 14, 15]
+    map.set(1, 30)
+    map.set(3, 40)
+    map.set("oleg", "serg")
+    const obj1 = { name: "sergey21", age: 12, array: array, date: date, map: map, fun: ()=>{}}
+    array.push(obj1)
+    const obj2 = { name: "sergey213", ages: 32, obj1: obj1, date: date }
+    map.set(obj1, obj2)
+    const objForCopy = {name: "anton", obj1: obj1, obj2: obj2, map: map, set: set}
+    obj1.obj2 = obj2
+    set.add(objForCopy)
+    set.add(obj2)
+    set.add(34)
+    set.add(map)
+    set.add(date)
+
+    const test = deepCopy(objForCopy)
+    console.log(objForCopy)
+    console.log(test)
+    console.log(test.obj1.date.valueOf() === date.valueOf())
+    console.log(test === objForCopy)
+    console.log(test.obj1 === objForCopy.obj1)
+    console.log(test.obj2 === objForCopy.obj2)
+    console.log(test.obj1.obj2 === test.obj2)
+    console.log(test.map.get(test.obj1))
+</script>
